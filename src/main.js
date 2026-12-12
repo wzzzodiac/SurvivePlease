@@ -1,6 +1,7 @@
 import { ArenaScene } from "./scene.js";
 import { GameAudio } from "./audio.js";
 import { OnlineMotion } from "./online-motion.js";
+import { fillMatchHeader, fillResultCard } from "./presentation.js";
 import {
   ANIMALS,
   PALETTE,
@@ -123,7 +124,8 @@ function render() {
   }
   if (route === "play" && g) {
     $("#ui").innerHTML =
-      `<header>${badge()}<div class="mode-tag">${local ? "PRACTICE / 3 BOTS" : "ROOM / " + escape(room?.code || "")} <i></i></div><div class="header-actions">${soundButton()}<button class="text-button" data-action="home">Leave ↗</button></div></header><div class="match-top"><div class="round"><span>ROUND</span><strong>${String(g.round).padStart(2, "0")}</strong></div><div class="phase"><span id="phase-label"></span><strong id="timer"></strong><div class="time-track"><i id="time-fill"></i></div></div><div class="round right"><span>ALIVE</span><strong id="alive"></strong></div></div><aside class="match-note"><span class="eyebrow">THE CLEARING</span><p id="hint"></p><div id="shrink-notice"></div></aside><div id="phase-banner" role="status"></div><div class="bottom-hud"><div class="control-help"><b>A / D</b> move along the edge<br><b>MOUSE</b> aim · <b>SPACE</b> lock</div><div class="touch-move"><button data-hold="-1" aria-label="Move left">←</button><button data-hold="1" aria-label="Move right">→</button></div><div class="shoot-area"><div id="afk" role="status"></div><button id="shoot" class="primary" data-action="shoot">LOCK SHOT <span>↗</span></button><small id="shot-status"></small></div><div class="touch-help">Tap the arena<br>to aim</div><div class="ring-count"><span>RINGS</span><b>${g.rings}/${g.initialRings}</b></div></div><div id="result-overlay"></div>`;
+      `<header>${badge()}<div class="mode-tag"><i></i></div><div class="header-actions">${soundButton()}<button class="text-button" data-action="home">Leave ↗</button></div></header><div class="match-top"><div class="round"><span>ROUND</span><strong></strong></div><div class="phase"><span id="phase-label"></span><strong id="timer"></strong><div class="time-track"><i id="time-fill"></i></div></div><div class="round right"><span>ALIVE</span><strong id="alive"></strong></div></div><aside class="match-note"><span class="eyebrow">THE CLEARING</span><p id="hint"></p><div id="shrink-notice"></div></aside><div id="phase-banner" role="status"></div><div class="bottom-hud"><div class="control-help"><b>A / D</b> move along the edge<br><b>MOUSE</b> aim · <b>SPACE</b> lock</div><div class="touch-move"><button data-hold="-1" aria-label="Move left">←</button><button data-hold="1" aria-label="Move right">→</button></div><div class="shoot-area"><div id="afk" role="status"></div><button id="shoot" class="primary" data-action="shoot">LOCK SHOT <span>↗</span></button><small id="shot-status"></small></div><div class="touch-help">Tap the arena<br>to aim</div><div class="ring-count"><span>RINGS</span><b></b></div></div><div id="result-overlay"></div>`;
+    fillMatchHeader($("#ui"), g.round, local ? null : room?.code || "");
     updateHUD();
   }
 }
@@ -211,10 +213,12 @@ function updateHUD() {
     $("#phase-banner").innerHTML = banner;
   }
   if (phase === "finished" && !$("#result-overlay").firstElementChild) {
-    const win = g.players.find((p) => p.id === g.winner);
-    $("#result-overlay").innerHTML =
-      `<section class="end-card"><h1>${g.draw ? "Draw!" : escape(win?.name || "Winner") + " survives."}</h1><p class="micro">${g.round} rounds · ${g.initialRings - g.rings + (g.duel ? 1 : 0)} shrinks</p>${local ? '<button class="primary" data-action="practice">Play again ↗</button>' : `${room.host === you ? '<button class="primary" data-action="rematch">Rematch ↗</button>' : '<p class="micro">Waiting for the host.</p>'}<button class="secondary" data-action="home">Leave room ↗</button>`}</section>`;
-  } else if (phase !== "finished") $("#result-overlay").innerHTML = "";
+    const overlay = $("#result-overlay");
+    overlay.innerHTML =
+      '<section class="end-card"><h1></h1><p class="micro"></p></section>';
+    const role = local ? "practice" : room.host === you ? "host" : "guest";
+    fillResultCard(overlay.firstElementChild, g, role);
+  } else if (phase !== "finished") $("#result-overlay").replaceChildren();
   lastPhase = phase;
 }
 function send(data) {
