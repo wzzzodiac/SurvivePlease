@@ -130,7 +130,7 @@ npm run build
 
 Publica **`dist/`** en un alojamiento estático HTTPS. Las rutas relativas de `vite.config.js` permiten subdirectorios como GitHub Pages. El workflow manual **Deploy frontend to Pages** construye y publica la práctica: actívalo desde Actions después de fusionar, con Pages configurado como **GitHub Actions**. No publica al abrir el PR.
 
-Establece `VITE_WS_URL=wss://tu-backend.example` antes de construir, o introduce la URL en el menú. HTTPS requiere `wss://`. **GitHub Pages no ejecuta WebSocket.**
+Establece `VITE_WS_URL=wss://tu-backend.example` antes de construir. Vite añade el origen del servidor a la política de seguridad de contenido (CSP). HTTPS requiere `wss://`. **GitHub Pages no ejecuta WebSocket.**
 
 ## Desplegar backend
 
@@ -162,7 +162,7 @@ Configura TLS y upgrade WebSocket en el proxy. **`GET /health`** devuelve salud 
 
 ## Cloud Run en producción
 
-Proyecto **Walter Projects** (`orbital-artillery`), servicio **surviveplease**, región **europe-west1**. Backend: `https://surviveplease-873648916633.europe-west1.run.app`; WebSocket: `wss://surviveplease-873648916633.europe-west1.run.app`. `/health` responde `200` y `{"ok":true,"rooms":0}` sin salas activas.
+Proyecto `orbital-artillery`, servicio **surviveplease**, región **europe-west1**. Backend: `https://surviveplease-873648916633.europe-west1.run.app`; WebSocket: `wss://surviveplease-873648916633.europe-west1.run.app`. `/health` responde `200` y `{"ok":true,"rooms":0}` sin salas activas.
 
 Configuración: 1 CPU, 512 MiB, facturación por solicitudes, mínimo 0 y máximo 1 instancia, concurrencia 80 y timeout WebSocket de 3600 segundos. Origen permitido: `https://wzzzodiac.github.io`. Cloud Build compila el Dockerfile y despliega los cambios de `main` automáticamente. Las salas viven en memoria y se pierden al reiniciar o desplegar; no hay reconexión automática.
 
